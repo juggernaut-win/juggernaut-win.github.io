@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Juggernaut Win — Windows 11, réinventé</title>
+<meta name="description" content="Juggernaut Win : Windows 11 transformé. Un bureau sombre et vivant, un navigateur, un pare-feu, un Store, et plus de vingt applis faites maison. Gratuit.">
+<link rel="icon" href="img/store.png">
+<style>
+:root{--rouge:#e5383b;--vert:#3ddc6e;--fond:#050507;--texte:#e9ebf0;--doux:#8a919e}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;background:var(--fond)}
+body{background:var(--fond);color:var(--texte);font-family:"Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+/* grain de pellicule + vignette, par-dessus tout */
+.grain{position:fixed;inset:-50%;z-index:90;pointer-events:none;opacity:.07;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");animation:grain 1s steps(6) infinite}
+@keyframes grain{0%{transform:translate(0,0)}20%{transform:translate(-3%,2%)}40%{transform:translate(2%,-3%)}60%{transform:translate(-2%,-1%)}80%{transform:translate(3%,3%)}100%{transform:translate(0,0)}}
+.vignette{position:fixed;inset:0;z-index:89;pointer-events:none;background:radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.65) 100%)}
+/* ---------- générique d'ouverture ---------- */
+#intro{position:fixed;inset:0;z-index:100;background:#000;display:flex;align-items:center;justify-content:center;transition:opacity 1.2s ease}
+#intro.fini{opacity:0;pointer-events:none}
+#intro .bande{position:absolute;left:0;right:0;height:11vh;background:#000;z-index:2}
+#intro .bande.h{top:0}#intro .bande.b{bottom:0}
+#intro .ligne{position:absolute;text-align:center;letter-spacing:.5em;text-transform:uppercase;font-size:clamp(11px,1.3vw,15px);color:#b8bcc6;opacity:0;padding:0 6vw}
+#intro .ligne.on{animation:fondu 2.6s ease forwards}
+@keyframes fondu{0%{opacity:0;filter:blur(6px);transform:scale(1.04)}25%{opacity:1;filter:blur(0);transform:scale(1)}75%{opacity:1}100%{opacity:0;filter:blur(4px)}}
+#intro .titre{position:absolute;text-align:center;opacity:0}
+#intro .titre.on{animation:titre 3.4s cubic-bezier(.2,.7,.2,1) forwards}
+@keyframes titre{0%{opacity:0;letter-spacing:.9em;filter:blur(10px)}45%{opacity:1;letter-spacing:.32em;filter:blur(0)}100%{opacity:1;letter-spacing:.3em}}
+#intro .titre h1{font-size:clamp(34px,7vw,104px);font-weight:800;letter-spacing:inherit;color:#fff;position:relative;overflow:hidden;padding:.1em .2em}
+#intro .titre h1::after{content:"";position:absolute;top:0;bottom:0;width:30%;left:-40%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent);animation:balaye 1.6s 1.3s ease forwards}
+@keyframes balaye{to{left:120%}}
+#intro .titre .trait{width:0;height:3px;background:var(--rouge);margin:18px auto 14px;animation:trait 1s 1.4s ease forwards}
+@keyframes trait{to{width:min(220px,30vw)}}
+#intro .titre .win{color:var(--rouge);letter-spacing:.8em;font-size:clamp(13px,1.6vw,20px);opacity:0;animation:apparait 1s 1.9s forwards}
+@keyframes apparait{to{opacity:1}}
+#passer{position:absolute;right:4vw;bottom:calc(11vh + 18px);z-index:3;background:none;border:1px solid rgba(255,255,255,.25);color:#cfd3db;padding:8px 16px;border-radius:30px;font:13px inherit;letter-spacing:.15em;cursor:pointer}
+#passer:hover{border-color:var(--rouge);color:#fff}
+/* ---------- barre du haut ---------- */
+nav{position:fixed;top:0;left:0;right:0;z-index:80;display:flex;align-items:center;justify-content:space-between;padding:18px 4vw;transition:background .4s,backdrop-filter .4s}
+nav.voile{background:rgba(5,5,7,.72);backdrop-filter:blur(14px)}
+nav .marque{font-weight:800;letter-spacing:.35em;font-size:14px}
+nav .marque b{color:var(--rouge);font-weight:800}
+nav .liens{display:flex;gap:22px;align-items:center;font-size:13px;letter-spacing:.08em}
+nav .liens a{text-decoration:none;color:#c7cbd4}nav .liens a:hover{color:#fff}
+.langue{background:none;border:1px solid rgba(255,255,255,.2);color:#fff;border-radius:20px;padding:5px 12px;cursor:pointer;font-size:12px;letter-spacing:.1em}
+.bouton{display:inline-flex;align-items:center;gap:10px;text-decoration:none;background:var(--rouge);color:#fff;padding:15px 30px;border-radius:40px;font-weight:600;letter-spacing:.06em;box-shadow:0 10px 40px rgba(229,56,59,.35);transition:transform .2s,box-shadow .2s}
+.bouton:hover{transform:translateY(-2px);box-shadow:0 16px 50px rgba(229,56,59,.5)}
+.bouton.creux{background:transparent;border:1px solid rgba(255,255,255,.3);box-shadow:none}
+/* ---------- les innovations ---------- */
+#innovations{display:block;padding:16vh 0;background:radial-gradient(ellipse at 50% 0%,#1a0709 0%,#050507 55%)}
+.compteur{display:flex;gap:40px;flex-wrap:wrap;margin-top:34px}
+.compteur div{font-size:13px;letter-spacing:.2em;text-transform:uppercase;color:var(--doux)}.compteur b{display:block;font-size:46px;letter-spacing:0;color:#fff;font-weight:800}
+.inno{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:60px}
+.carte{background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,.015));border:1px solid rgba(255,255,255,.08);border-radius:20px;overflow:hidden;transition:transform .35s,border-color .35s,box-shadow .35s}
+.carte:hover{transform:translateY(-6px);border-color:rgba(229,56,59,.45);box-shadow:0 24px 70px rgba(229,56,59,.15)}
+.carte.une{grid-column:span 2}.carte.large{grid-column:1/-1}
+.demo{height:190px;position:relative;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 60%,rgba(255,255,255,.05),transparent 70%);border-bottom:1px solid rgba(255,255,255,.06);overflow:hidden}
+.carte .txt{padding:22px 24px 26px}
+.carte .tag{font-size:10.5px;letter-spacing:.32em;text-transform:uppercase;color:var(--vert)}
+.carte h3{font-size:21px;margin:8px 0 10px;letter-spacing:.01em}
+.carte p{color:#aeb3bd;font-size:15px;line-height:1.55}
+/* 1 vinyle */
+.pochette{width:120px;height:120px;border-radius:6px;background:conic-gradient(from 200deg at 30% 70%,#e5383b,#6d1bd6,#0c7cd5,#3ddc6e,#e5383b);position:relative;z-index:2;box-shadow:0 14px 30px rgba(0,0,0,.6)}
+.pochette::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 70% 30%,rgba(255,255,255,.35),transparent 40%)}
+.disque{width:116px;height:116px;border-radius:50%;position:absolute;left:50%;margin-left:-58px;background:repeating-radial-gradient(circle,#111 0 2px,#1b1b1f 2px 4px);box-shadow:0 10px 25px rgba(0,0,0,.6);animation:sort 6s ease-in-out infinite}
+.disque::after{content:"";position:absolute;inset:38px;border-radius:50%;background:conic-gradient(#e5383b,#6d1bd6,#0c7cd5,#3ddc6e,#e5383b);animation:tourne 1.8s linear infinite}
+@keyframes sort{0%,12%{transform:translateX(-30px)}35%,85%{transform:translateX(60px)}100%{transform:translateX(-30px)}}
+@keyframes tourne{to{transform:rotate(360deg)}}
+.onde{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);display:flex;gap:3px;align-items:flex-end;height:26px}
+.onde i{width:4px;background:var(--rouge);border-radius:2px;animation:onde 1s ease-in-out infinite}
+@keyframes onde{0%,100%{height:4px}50%{height:26px}}
+/* 2 terminal */
+.term{width:74px;height:74px;border-radius:18px;background:linear-gradient(160deg,#2b2f3a,#11131a);display:flex;align-items:center;justify-content:center;font:700 26px Consolas,monospace;color:var(--vert);box-shadow:0 14px 30px rgba(0,0,0,.6);position:relative}
+.term .choix{position:absolute;bottom:88px;left:50%;transform:translateX(-50%);display:flex;gap:8px;opacity:0;animation:menu 4s ease-in-out infinite}
+.term .choix span{font:600 12px "Segoe UI",sans-serif;letter-spacing:.05em;padding:7px 12px;border-radius:9px;background:rgba(30,33,42,.95);border:1px solid rgba(255,255,255,.12);color:#fff;white-space:nowrap}
+.term .choix span.ad{border-color:var(--rouge);color:#ffb1b2}
+@keyframes menu{0%,15%{opacity:0;transform:translate(-50%,10px)}25%,80%{opacity:1;transform:translate(-50%,0)}90%,100%{opacity:0}}
+.curseur{position:absolute;width:14px;height:20px;background:#fff;clip-path:polygon(0 0,0 100%,30% 72%,52% 100%,64% 94%,44% 66%,82% 66%);animation:survole 4s ease-in-out infinite;filter:drop-shadow(0 2px 3px #000)}
+@keyframes survole{0%{transform:translate(90px,70px)}20%,85%{transform:translate(18px,22px)}100%{transform:translate(90px,70px)}}
+/* 3 capture */
+.touche{padding:16px 18px;border-radius:12px;background:linear-gradient(180deg,#2a2d36,#191b22);border:1px solid rgba(255,255,255,.12);box-shadow:0 7px 0 #0b0c10,0 14px 26px rgba(0,0,0,.6);font:600 13px "Segoe UI",sans-serif;letter-spacing:.08em;color:#fff;animation:appui 3s ease-in-out infinite;z-index:2}
+@keyframes appui{0%,40%,60%,100%{transform:translateY(0);box-shadow:0 7px 0 #0b0c10,0 14px 26px rgba(0,0,0,.6)}48%{transform:translateY(6px);box-shadow:0 1px 0 #0b0c10,0 6px 12px rgba(0,0,0,.6)}}
+.flash{position:absolute;inset:0;background:#fff;opacity:0;animation:flash 3s ease-out infinite}
+@keyframes flash{0%,47%{opacity:0}50%{opacity:.55}70%,100%{opacity:0}}
+.menuouv{position:absolute;right:22px;top:26px;width:110px;padding:6px;border-radius:9px;background:rgba(30,33,42,.95);border:1px solid rgba(255,255,255,.1)}
+.menuouv i{display:block;height:7px;margin:6px 4px;border-radius:3px;background:rgba(255,255,255,.18)}.menuouv i:nth-child(2){background:var(--rouge);opacity:.7}
+/* 4 mail */
+.boites{width:260px;display:grid;gap:8px}
+.boite{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:10px;background:rgba(255,255,255,.04);font-size:13px}
+.boite .r{width:22px;height:22px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:11px}
+.boite small{display:block;color:var(--doux);font-size:10.5px}
+.boite .nb{margin-left:auto;background:var(--rouge);border-radius:10px;padding:1px 7px;font-size:11px;font-weight:700}
+.boite.sel{background:rgba(229,56,59,.16)}
+/* 5 agenda */
+.cal{width:104px;height:110px;border-radius:22px;background:#f4f5f8;box-shadow:0 14px 30px rgba(0,0,0,.6);overflow:hidden;text-align:center;color:#282d3a}
+.cal .m{background:var(--rouge);color:#fff;font:700 13px "Segoe UI",sans-serif;letter-spacing:.2em;padding:7px 0}
+.cal .j{font:800 50px "Segoe UI",sans-serif;line-height:66px}
+/* 6 nvidia */
+.nv{width:270px;font-size:13px}
+.nv .barre-nv{height:5px;border-radius:3px;background:rgba(255,255,255,.1);overflow:hidden;margin-bottom:12px}
+.nv .barre-nv i{display:block;height:100%;background:#76b900;animation:charge 5s ease-in-out infinite}
+@keyframes charge{0%{width:0}80%,100%{width:100%}}
+.nv li{list-style:none;display:flex;gap:9px;padding:3px 0}
+.nv .ok{color:#9be15d}.nv .non{color:#6b7280;text-decoration:line-through}
+/* 7 vigie */
+.radar{width:150px;height:150px;border-radius:50%;border:1px solid rgba(61,220,110,.3);position:relative;background:radial-gradient(circle,transparent 30%,rgba(61,220,110,.06) 31%,transparent 32%,transparent 62%,rgba(61,220,110,.06) 63%,transparent 64%)}
+.radar::before{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg,rgba(61,220,110,.4),transparent 25%);animation:radar 3s linear infinite}
+.radar i{position:absolute;width:8px;height:8px;border-radius:50%;background:var(--vert);box-shadow:0 0 10px var(--vert)}
+.radar i.alerte{background:var(--rouge);box-shadow:0 0 14px var(--rouge);animation:clign 1.2s infinite}
+@keyframes clign{50%{opacity:.2}}
+/* 8 game mode */
+.gm{display:flex;align-items:center;gap:14px;font:700 14px "Segoe UI",sans-serif;letter-spacing:.18em}
+.inter{width:62px;height:32px;border-radius:16px;background:#2a2d36;position:relative;animation:fondgm 4s infinite}
+.inter::after{content:"";position:absolute;top:4px;left:4px;width:24px;height:24px;border-radius:50%;background:#fff;animation:bascule 4s infinite}
+@keyframes bascule{0%,30%{transform:none}40%,90%{transform:translateX(30px)}100%{transform:none}}
+@keyframes fondgm{0%,30%{background:#2a2d36}40%,90%{background:#3ddc6e}100%{background:#2a2d36}}
+.gm .jauges{display:grid;gap:6px;margin-left:10px}.gm .jauges i{display:block;height:5px;width:90px;border-radius:3px;background:rgba(255,255,255,.12);overflow:hidden;position:relative}
+.gm .jauges i::after{content:"";position:absolute;inset:0;background:var(--vert);transform-origin:left;animation:jauge 4s infinite}
+@keyframes jauge{0%,30%{transform:scaleX(.35)}45%,90%{transform:scaleX(1)}100%{transform:scaleX(.35)}}
+/* 9 dock vivant */
+.mdock{display:flex;gap:12px;padding:12px 16px;border-radius:16px;background:rgba(30,33,42,.7);border:1px solid rgba(255,255,255,.1);position:relative}
+.mdock .ic{width:40px;height:40px;border-radius:11px;position:relative}
+.mdock .ic b{position:absolute;top:-6px;right:-6px;background:var(--rouge);border-radius:9px;font-size:10px;padding:1px 5px}
+.spectre{position:absolute;left:10px;right:10px;top:-18px;display:flex;gap:2px;align-items:flex-end;height:14px}
+.spectre i{flex:1;background:rgba(229,56,59,.7);border-radius:1px;animation:onde .9s ease-in-out infinite}
+.corb{background:linear-gradient(180deg,#5b6170,#30343e)}.corb::after{content:"";position:absolute;left:9px;right:9px;top:-5px;height:10px;border-radius:3px;background:#e9ebf0;animation:remplit 5s infinite}
+@keyframes remplit{0%,40%{opacity:0;transform:translateY(8px)}50%,90%{opacity:1;transform:none}100%{opacity:0}}
+/* 10 atoll */
+.onglets{display:flex;gap:6px}
+.onglets span{padding:9px 14px;border-radius:10px 10px 0 0;background:rgba(255,255,255,.06);font-size:12px;color:#c7cbd4;display:flex;gap:7px;align-items:center}
+.onglets span.dort{opacity:.45}.onglets span.act{background:rgba(229,56,59,.2);color:#fff}
+.moteurs{position:absolute;bottom:22px;display:flex;gap:7px}.moteurs i{width:24px;height:24px;border-radius:50%;background:rgba(255,255,255,.1);animation:choix 6s infinite}
+.moteurs i:nth-child(2){animation-delay:1s}.moteurs i:nth-child(3){animation-delay:2s}.moteurs i:nth-child(4){animation-delay:3s}.moteurs i:nth-child(5){animation-delay:4s}.moteurs i:nth-child(6){animation-delay:5s}
+@keyframes choix{0%,14%{background:var(--rouge);transform:scale(1.15)}18%,100%{background:rgba(255,255,255,.1);transform:none}}
+/* 11 notification */
+.notif{width:270px;padding:14px 16px;border-radius:14px;background:rgba(24,26,34,.95);border:1px solid rgba(255,255,255,.1);border-left:3px solid var(--rouge);box-shadow:0 18px 40px rgba(0,0,0,.6);font-size:13px;animation:glisse 5s ease-in-out infinite}
+.notif b{display:block;margin-bottom:3px}.notif small{color:var(--doux)}
+@keyframes glisse{0%,10%{transform:translateX(340px);opacity:0}22%,80%{transform:none;opacity:1}92%,100%{transform:translateX(340px);opacity:0}}
+/* 12 protection */
+.bouclier{display:grid;grid-template-columns:1fr 1fr;gap:8px 22px;font-size:13px}
+.bouclier span::before{content:"✓";color:var(--vert);font-weight:800;margin-right:8px}
+@media (max-width:1000px){.inno{grid-template-columns:1fr 1fr}}@media (max-width:640px){.inno{grid-template-columns:1fr}.carte.une{grid-column:auto}}
+/* ---------- scènes ---------- */
+#film .ecran-film{display:block;text-align:center;width:min(1180px,92vw)}
+.cadre-film{margin-top:34px;border-radius:14px;overflow:hidden;box-shadow:0 30px 90px rgba(0,0,0,.7),0 0 0 1px rgba(255,255,255,.08),0 0 60px rgba(229,56,59,.18)}
+.cadre-film video{display:block;width:100%;height:auto;background:#000}
+section{position:relative;min-height:100vh;display:flex;align-items:center;overflow:hidden}
+.plan{position:absolute;inset:-6%;background-size:cover;background-position:center;will-change:transform}
+.voile-bas{position:absolute;inset:0;background:linear-gradient(180deg,rgba(5,5,7,.0) 40%,rgba(5,5,7,.95) 100%)}
+.contenu{position:relative;z-index:2;width:min(1180px,90vw);margin:0 auto}
+.acte{font-size:12px;letter-spacing:.6em;color:var(--rouge);text-transform:uppercase;margin-bottom:22px}
+h2{font-size:clamp(38px,6.4vw,92px);font-weight:800;line-height:.98;letter-spacing:-.01em}
+h2 em{font-style:normal;color:var(--rouge)}
+.texte{font-size:clamp(16px,1.6vw,21px);line-height:1.6;color:#c4c8d1;max-width:640px;margin-top:26px}
+.reveler{opacity:0;transform:translateY(40px);transition:opacity 1.2s cubic-bezier(.2,.7,.2,1),transform 1.2s cubic-bezier(.2,.7,.2,1)}
+.reveler.vu{opacity:1;transform:none}
+.d1{transition-delay:.15s}.d2{transition-delay:.3s}.d3{transition-delay:.45s}.d4{transition-delay:.6s}
+/* héros */
+#heros .plan{background-image:url(img/fond.jpg);animation:kenburns 30s ease-in-out infinite alternate}
+@keyframes kenburns{from{transform:scale(1)}to{transform:scale(1.08) translateY(-1.5%)}}
+#heros{align-items:flex-end;padding-bottom:12vh}
+#heros .contenu{text-align:center}
+#heros .accroche{font-size:clamp(20px,2.6vw,34px);font-weight:300;letter-spacing:.04em;color:#fff}
+#heros .actions{display:flex;gap:16px;justify-content:center;margin-top:34px;flex-wrap:wrap}
+.defile{position:absolute;bottom:3vh;left:50%;transform:translateX(-50%);z-index:3;width:24px;height:40px;border:2px solid rgba(255,255,255,.35);border-radius:14px}
+.defile::after{content:"";position:absolute;left:50%;top:8px;width:4px;height:8px;margin-left:-2px;border-radius:2px;background:#fff;animation:molette 1.8s infinite}
+@keyframes molette{0%{opacity:0;transform:translateY(0)}30%{opacity:1}100%{opacity:0;transform:translateY(14px)}}
+/* scènes avec grande icône */
+.scene{display:grid;grid-template-columns:1.1fr .9fr;gap:6vw;align-items:center}
+.scene.inverse{grid-template-columns:.9fr 1.1fr}.scene.inverse .visuel{order:-1}
+.visuel{position:relative;display:flex;align-items:center;justify-content:center;min-height:420px}
+.visuel img.grande{width:min(300px,60vw);filter:drop-shadow(0 30px 60px rgba(0,0,0,.6));animation:flotte 7s ease-in-out infinite}
+@keyframes flotte{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-16px) rotate(-1.5deg)}}
+.halo{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:520px;height:520px;border-radius:50%;filter:blur(80px);opacity:.45}
+.points{list-style:none;margin-top:30px;display:grid;gap:14px}
+.points li{display:flex;gap:14px;align-items:baseline;color:#cfd3db;font-size:17px;line-height:1.5}
+.points li::before{content:"";flex:none;width:22px;height:2px;background:var(--rouge);transform:translateY(-5px)}
+/* Vigie : alarme */
+#vigie{background:radial-gradient(ellipse at 70% 50%,#2a0508 0%,#050507 60%)}
+#vigie .visuel img.grande{animation:alarme 2.4s ease-in-out infinite}
+@keyframes alarme{0%,100%{filter:drop-shadow(0 0 0 rgba(229,56,59,0))}50%{filter:drop-shadow(0 0 60px rgba(229,56,59,.85))}}
+.balayage{position:absolute;left:50%;top:50%;margin:-280px 0 0 -280px;width:560px;height:560px;border-radius:50%;background:conic-gradient(from 0deg,rgba(229,56,59,.35),transparent 25%);animation:radar 4s linear infinite;mask:radial-gradient(circle,transparent 30%,#000 31%)}
+@keyframes radar{to{transform:rotate(360deg)}}
+/* bureau : la barre et le dock reconstitués */
+.ecran{position:relative;width:100%;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:url(img/sobre.jpg) center/cover;box-shadow:0 40px 120px rgba(0,0,0,.7),0 0 0 1px rgba(255,255,255,.06)}
+.ecran .barre{position:absolute;top:0;left:0;right:0;height:7%;background:linear-gradient(90deg,#1b0d18,#3a0d16 50%,#12091a);display:flex;align-items:center;justify-content:space-between;padding:0 2%;font-size:clamp(7px,.9vw,11px);letter-spacing:.2em;color:#fff}
+.ecran .barre span{background:rgba(255,255,255,.08);padding:3px 8px;border-radius:6px}
+.ecran .dock{position:absolute;bottom:3%;left:50%;transform:translateX(-50%);display:flex;gap:1.1%;padding:1.2% 1.6%;background:rgba(20,22,30,.55);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.12);border-radius:16px;width:max-content}
+.ecran .dock img{width:clamp(18px,3vw,40px);transition:transform .25s}
+.ecran .dock img:hover{transform:translateY(-30%) scale(1.35)}
+#bureau .scene{grid-template-columns:.8fr 1.4fr}@media (max-width:900px){#bureau .scene{grid-template-columns:1fr}}
+.vraie{width:100%;border-radius:14px;box-shadow:0 40px 120px rgba(0,0,0,.7),0 0 0 1px rgba(255,255,255,.08);cursor:zoom-in}
+/* photos du tournage : défilement horizontal, une photo par arrêt */
+#tournage{display:block;padding:14vh 0}
+.pellicule{display:flex;gap:26px;overflow-x:auto;scroll-snap-type:x mandatory;padding:40px 5vw 30px;scrollbar-width:thin}
+.pellicule figure{flex:none;scroll-snap-align:center;margin:0;min-width:0}
+.pellicule img{height:min(56vh,520px);width:auto;max-width:86vw;object-fit:contain;border-radius:12px;box-shadow:0 30px 80px rgba(0,0,0,.7),0 0 0 1px rgba(255,255,255,.07);cursor:zoom-in;display:block}
+.pellicule figcaption{margin-top:14px;color:#aeb3bd;font-size:14px;letter-spacing:.04em}
+.pellicule figcaption b{color:#fff;letter-spacing:.16em;text-transform:uppercase;font-size:12px;margin-right:10px}
+.fleches{display:flex;gap:12px;justify-content:flex-end;width:min(1180px,90vw);margin:0 auto}
+.fleches button{width:48px;height:48px;border-radius:50%;border:1px solid rgba(255,255,255,.25);background:none;color:#fff;font-size:20px;cursor:pointer}
+.fleches button:hover{border-color:var(--rouge)}
+#zoom{position:fixed;inset:0;z-index:120;background:rgba(0,0,0,.92);display:none;align-items:center;justify-content:center;cursor:zoom-out;padding:3vw}
+#zoom.on{display:flex}#zoom img{max-width:100%;max-height:100%;border-radius:10px}
+/* distribution (le casting) */
+#casting{display:block;padding:16vh 0}
+.affiche{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:34px 22px;margin-top:60px}
+.acteur{text-align:center}
+.acteur img{width:84px;height:84px;filter:drop-shadow(0 14px 24px rgba(0,0,0,.6));transition:transform .35s}
+.acteur:hover img{transform:translateY(-8px) scale(1.08)}
+.acteur b{display:block;margin-top:14px;letter-spacing:.18em;text-transform:uppercase;font-size:13px}
+.acteur small{display:block;margin-top:6px;color:var(--doux);font-size:12.5px;line-height:1.45}
+/* installation en 4 scènes */
+#installer{display:block;padding:16vh 0;background:linear-gradient(180deg,#050507,#0b0b10)}
+.etapes{display:grid;grid-template-columns:repeat(4,1fr);gap:22px;margin-top:60px}
+.etape{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);border-radius:18px;padding:28px 24px;position:relative;overflow:hidden}
+.etape .n{font-size:64px;font-weight:800;color:rgba(229,56,59,.22);position:absolute;right:16px;top:4px}
+.etape h3{font-size:18px;letter-spacing:.04em;margin-bottom:10px;position:relative}
+.etape p{color:#aeb3bd;font-size:15px;line-height:1.55;position:relative}
+/* générique de fin */
+#fin{flex-direction:column;justify-content:center;text-align:center;padding:14vh 0}
+#fin .plan{background-image:url(img/cristaux.jpg);opacity:.35}
+.generique{height:46vh;overflow:hidden;position:relative;margin:50px auto 40px;width:min(640px,90vw);mask:linear-gradient(transparent,#000 18%,#000 82%,transparent)}
+.rouleau{animation:rouleau 38s linear infinite}
+.generique:hover .rouleau{animation-play-state:paused}
+@keyframes rouleau{from{transform:translateY(46vh)}to{transform:translateY(-100%)}}
+.rouleau p{margin:0 0 6px;color:var(--doux);letter-spacing:.3em;text-transform:uppercase;font-size:11px}
+.rouleau h4{margin:0 0 34px;font-size:20px;letter-spacing:.12em;font-weight:600}
+.petit{color:#6b7280;font-size:12.5px;margin-top:40px;line-height:1.8}
+.petit a{color:#9aa1ad}
+@media (max-width:900px){.scene,.scene.inverse{grid-template-columns:1fr}.scene.inverse .visuel{order:0}.visuel{min-height:300px}.etapes{grid-template-columns:1fr 1fr}nav .liens a{display:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveler{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<div class="grain"></div><div id="zoom"><img alt=""></div><div class="vignette"></div>
+
+<!-- GÉNÉRIQUE D'OUVERTURE -->
+<div id="intro" aria-hidden="true">
+  <div class="bande h"></div><div class="bande b"></div>
+  <div class="ligne" id="l1" data-fr="La Juggernaut Team présente" data-en="The Juggernaut Team presents">La Juggernaut Team présente</div>
+  <div class="ligne" id="l2" data-fr="Un Windows que vous ne reconnaîtrez pas" data-en="A Windows you will not recognize">Un Windows que vous ne reconnaîtrez pas</div>
+  <div class="titre" id="t1"><h1>JUGGERNAUT</h1><div class="trait"></div><div class="win">WIN</div></div>
+  <button id="passer" data-fr="Passer ›" data-en="Skip ›">Passer ›</button>
+</div>
+
+<nav id="nav">
+  <div class="marque">JUGGERNAUT <b>WIN</b></div>
+  <div class="liens">
+    <a href="#film" data-fr="Le film" data-en="The film">Le film</a>
+    <a href="#innovations" data-fr="Innovations" data-en="Innovations">Innovations</a>
+    <a href="#bureau" data-fr="Le bureau" data-en="Desktop">Le bureau</a>
+    <a href="#atoll">Atoll</a>
+    <a href="#vigie">Vigie</a>
+    <a href="#store">Store</a>
+    <a href="#casting" data-fr="Les applis" data-en="Apps">Les applis</a>
+    <a href="#tournage" data-fr="Captures" data-en="Screens">Captures</a>
+    <a href="#installer" data-fr="Installer" data-en="Install">Installer</a>
+    <button class="langue" id="langue">EN</button>
+  </div>
+</nav>
+
+<!-- SCÈNE 0 : L'AFFICHE -->
+<section id="heros">
+  <div class="plan" data-vitesse=".25"></div><div class="voile-bas"></div>
+  <div class="contenu">
+    <p class="accroche reveler" data-fr="Windows 11, réinventé de fond en comble." data-en="Windows 11, reinvented from the ground up.">Windows 11, réinventé de fond en comble.</p>
+    <div class="actions reveler d2">
+      <a class="bouton" href="https://github.com/Poy59/juggernaut/releases/latest" data-fr="Télécharger — gratuit" data-en="Download — free">Télécharger — gratuit</a>
+      <a class="bouton creux" href="#film" data-fr="Voir le film ↓" data-en="Watch the film ↓">Voir le film ↓</a>
+    </div>
+  </div>
+  <div class="defile"></div>
+</section>
+
+<!-- BANDE-ANNONCE -->
+<section id="film">
+  <div class="plan" style="background:radial-gradient(ellipse at 50% 40%,#1c0a0c 0%,#050507 65%)"></div>
+  <div class="contenu ecran-film">
+    <div class="acte reveler" data-fr="Bande-annonce" data-en="Trailer">Bande-annonce</div>
+    <h2 class="reveler d1" data-fr="3 minutes<br><em>pour tout voir.</em>" data-en="3 minutes<br><em>to see it all.</em>">3 minutes<br><em>pour tout voir.</em></h2>
+    <div class="cadre-film reveler d2"><video controls preload="metadata" playsinline poster="video/affiche-film.jpg" src="video/juggernaut-win-film.mp4"></video></div>
+  </div>
+</section>
+
+<!-- LES INNOVATIONS -->
+<section id="innovations">
+  <div class="contenu">
+    <div class="acte reveler" data-fr="Ce que personne d'autre ne fait" data-en="What nobody else does">Ce que personne d'autre ne fait</div>
+    <h2 class="reveler d1" data-fr="Les innovations<br><em>Juggernaut.</em>" data-en="Juggernaut<br><em>innovations.</em>">Les innovations<br><em>Juggernaut.</em></h2>
+    <div class="compteur reveler d2"><div><b>25+</b><span data-fr="applis faites maison" data-en="homemade apps">applis faites maison</span></div><div><b>0</b><span data-fr="protection coupée" data-en="protection disabled">protection coupée</span></div><div><b>FR · EN</b><span data-fr="partout" data-en="everywhere">partout</span></div><div><b>0 €</b><span data-fr="gratuit" data-en="free">gratuit</span></div></div>
+    <div class="inno">
+    <article class="carte une reveler"><div class="demo"><div class="pochette"></div><div class="disque"></div><div class="onde"><i style="animation-delay:0s"></i><i style="animation-delay:0.2s"></i><i style="animation-delay:0.4s"></i><i style="animation-delay:0.1s"></i><i style="animation-delay:0.3s"></i><i style="animation-delay:0.5s"></i><i style="animation-delay:0.15s"></i><i style="animation-delay:0.35s"></i><i style="animation-delay:0.05s"></i><i style="animation-delay:0.25s"></i></div></div><div class="txt"><div class="tag" data-fr="Première" data-en="A first">Première</div><h3 data-fr="La pochette du disque, en temps réel" data-en="The album cover, live">La pochette du disque, en temps réel</h3><p data-fr="Ce que tu écoutes s'affiche sur le bureau : la vraie pochette, et le vinyle qui sort et tourne au rythme de la musique. Juggamp, Spotify, le navigateur… tout est reconnu." data-en="Whatever you play shows up on the desktop: the real cover, with the vinyl sliding out and spinning to the music. Juggamp, Spotify, the browser… all recognized.">Ce que tu écoutes s'affiche sur le bureau : la vraie pochette, et le vinyle qui sort et tourne au rythme de la musique. Juggamp, Spotify, le navigateur… tout est reconnu.</p></div></article>
+    <article class="carte  reveler"><div class="demo"><div class="term">&gt;_<div class="choix"><span>Normal</span><span class="ad">Admin</span></div></div><div class="curseur"></div></div><div class="txt"><div class="tag" data-fr="Dock" data-en="Dock">Dock</div><h3 data-fr="Terminal : Normal ou Admin" data-en="Terminal: Normal or Admin">Terminal : Normal ou Admin</h3><p data-fr="Passe la souris sur l'icône : deux choix apparaissent. Plus besoin de chercher « exécuter en tant qu'administrateur »." data-en="Hover the icon: two choices pop up. No more hunting for “run as administrator”.">Passe la souris sur l'icône : deux choix apparaissent. Plus besoin de chercher « exécuter en tant qu'administrateur ».</p></div></article>
+    <article class="carte  reveler"><div class="demo"><div class="menuouv"><i></i><i></i><i></i></div><div class="touche" data-fr="Impr. écran" data-en="Print Screen">Impr. écran</div><div class="flash"></div></div><div class="txt"><div class="tag" data-fr="Capture" data-en="Capture">Capture</div><h3 data-fr="Capture sans un seul clic" data-en="Capture without a single click">Capture sans un seul clic</h3><p data-fr="La touche Impr. écran suffit : les menus ouverts, les survols, tout reste à l'image. Un clic les aurait fermés." data-en="The Print Screen key is enough: open menus and hovers stay in the shot. A click would have closed them.">La touche Impr. écran suffit : les menus ouverts, les survols, tout reste à l'image. Un clic les aurait fermés.</p></div></article>
+    <article class="carte  reveler"><div class="demo"><div class="boites"><div class="boite sel"><span class="r" style="background:#8e5bd9">P</span><div>toi@proton.me<small>Proton</small></div><span class="nb">3</span></div><div class="boite"><span class="r" style="background:#e5383b">T</span><div>toi@gmail.com<small>Gmail</small></div><span class="nb">12</span></div><div class="boite"><span class="r" style="background:#e5383b">P</span><div>pro@gmail.com<small>Gmail</small></div></div></div></div><div class="txt"><div class="tag" data-fr="Mail" data-en="Mail">Mail</div><h3 data-fr="Proton Mail, sans abonnement" data-en="Proton Mail, no subscription">Proton Mail, sans abonnement</h3><p data-fr="Proton demande normalement un abonnement payant (Bridge) pour un logiciel de mail. Ici : gratuit, chiffrement intact. Toutes tes boîtes au même endroit, chacune avec son adresse." data-en="Proton normally requires a paid plan (Bridge) for a desktop mail app. Here: free, encryption untouched. All your inboxes in one place, each with its address.">Proton demande normalement un abonnement payant (Bridge) pour un logiciel de mail. Ici : gratuit, chiffrement intact. Toutes tes boîtes au même endroit, chacune avec son adresse.</p></div></article>
+    <article class="carte  reveler"><div class="demo"><div class="cal"><div class="m" id="calM">NOV</div><div class="j" id="calJ">29</div></div></div><div class="txt"><div class="tag" data-fr="Dock" data-en="Dock">Dock</div><h3 data-fr="La vraie date, sur l'icône" data-en="The real date, on the icon">La vraie date, sur l'icône</h3><p data-fr="L'icône de l'Agenda affiche le jour d'aujourd'hui et change toute seule à minuit." data-en="The Calendar icon shows today's date and changes by itself at midnight.">L'icône de l'Agenda affiche le jour d'aujourd'hui et change toute seule à minuit.</p></div></article>
+    <article class="carte  reveler"><div class="demo"><ul class="nv"><div class="barre-nv"><i></i></div><li class="ok" data-fr="✓ Pilote graphique" data-en="✓ Graphics driver">✓ Pilote graphique</li><li class="ok" data-fr="✓ Son HDMI · PhysX" data-en="✓ HDMI audio · PhysX">✓ Son HDMI · PhysX</li><li class="non">NVIDIA App</li><li class="non" data-fr="Télémétrie" data-en="Telemetry">Télémétrie</li></ul></div><div class="txt"><div class="tag" data-fr="NVIDIA" data-en="NVIDIA">NVIDIA</div><h3 data-fr="Le pilote. Seulement le pilote." data-en="The driver. Only the driver.">Le pilote. Seulement le pilote.</h3><p data-fr="Nouveau pilote ? Un clic : téléchargé chez NVIDIA, signature vérifiée, et installé sans NVIDIA App ni télémétrie." data-en="New driver? One click: downloaded from NVIDIA, signature checked, installed without NVIDIA App or telemetry.">Nouveau pilote ? Un clic : téléchargé chez NVIDIA, signature vérifiée, et installé sans NVIDIA App ni télémétrie.</p></div></article>
+    <article class="carte  reveler"><div class="demo"><div class="radar"><i style="left:40px;top:50px"></i><i style="left:100px;top:40px"></i><i style="left:62px;top:104px"></i><i class="alerte" style="left:108px;top:96px"></i></div></div><div class="txt"><div class="tag" data-fr="Vigie" data-en="Vigie">Vigie</div><h3 data-fr="Qui se connecte ? Tu le sais." data-en="Who connects? You know.">Qui se connecte ? Tu le sais.</h3><p data-fr="Chaque programme qui parle à internet, son pays, sa signature. Une pastille verte quand tout va bien, rouge s'il faut regarder." data-en="Every program talking to the internet, its country, its signature. A green dot when all is well, red when you should look.">Chaque programme qui parle à internet, son pays, sa signature. Une pastille verte quand tout va bien, rouge s'il faut regarder.</p></div></article>
+    <article class="carte  reveler"><div class="demo"><div class="gm"><div class="inter"></div>GAME MODE<div class="jauges"><i></i><i></i><i></i></div></div></div><div class="txt"><div class="tag" data-fr="Barre" data-en="Bar">Barre</div><h3 data-fr="GAME MODE en un clic" data-en="One-click GAME MODE">GAME MODE en un clic</h3><p data-fr="Un clic dans la barre : tout le PC passe en mode jeu. Et le cache 3D des jeux se gère d'un interrupteur." data-en="One click in the bar: the whole PC switches to game mode. And the games' 3D cache is a single switch.">Un clic dans la barre : tout le PC passe en mode jeu. Et le cache 3D des jeux se gère d'un interrupteur.</p></div></article>
+    <article class="carte  reveler"><div class="demo"><div class="mdock"><div class="spectre"><i style="animation-delay:0.0s"></i><i style="animation-delay:0.05s"></i><i style="animation-delay:0.1s"></i><i style="animation-delay:0.15s"></i><i style="animation-delay:0.2s"></i><i style="animation-delay:0.25s"></i><i style="animation-delay:0.3s"></i><i style="animation-delay:0.35s"></i><i style="animation-delay:0.4s"></i><i style="animation-delay:0.45s"></i><i style="animation-delay:0.5s"></i><i style="animation-delay:0.55s"></i><i style="animation-delay:0.6s"></i><i style="animation-delay:0.65s"></i><i style="animation-delay:0.7s"></i><i style="animation-delay:0.75s"></i><i style="animation-delay:0.8s"></i><i style="animation-delay:0.85s"></i><i style="animation-delay:0.9s"></i><i style="animation-delay:0.95s"></i><i style="animation-delay:1.0s"></i><i style="animation-delay:1.05s"></i><i style="animation-delay:1.1s"></i><i style="animation-delay:1.15s"></i></div><div class="ic" style="background:linear-gradient(160deg,#e5383b,#7a1215)"><b>3</b></div><div class="ic" style="background:linear-gradient(160deg,#3d7be0,#16326b)"><b>12</b></div><div class="ic" style="background:linear-gradient(160deg,#3ddc6e,#14532d)"></div><div class="ic corb"></div></div></div><div class="txt"><div class="tag" data-fr="Dock" data-en="Dock">Dock</div><h3 data-fr="Un Dock qui vit" data-en="A Dock that lives">Un Dock qui vit</h3><p data-fr="Pastilles du Store et de Mail, corbeille pleine ou vide, et le spectre de la musique qui danse au-dessus." data-en="Store and Mail badges, a full or empty bin, and the music spectrum dancing above it.">Pastilles du Store et de Mail, corbeille pleine ou vide, et le spectre de la musique qui danse au-dessus.</p></div></article>
+    <article class="carte  reveler"><div class="demo"><div class="onglets"><span class="act">Atoll</span><span class="dort" data-fr="☾ Recettes" data-en="☾ Recipes">☾ Recettes</span><span class="dort" data-fr="☾ Météo" data-en="☾ Weather">☾ Météo</span></div><div class="moteurs"><i></i><i></i><i></i><i></i><i></i><i></i></div></div><div class="txt"><div class="tag" data-fr="Atoll" data-en="Atoll">Atoll</div><h3 data-fr="Les onglets s'endorment" data-en="Tabs go to sleep">Les onglets s'endorment</h3><p data-fr="Un onglet oublié s'endort et ne consomme plus rien. 12 moteurs de recherche du monde entier, au choix en un clic." data-en="A forgotten tab falls asleep and uses nothing. 12 search engines from around the world, one click to switch.">Un onglet oublié s'endort et ne consomme plus rien. 12 moteurs de recherche du monde entier, au choix en un clic.</p></div></article>
+    <article class="carte  reveler"><div class="demo"><div class="notif"><b data-fr="Mise à jour prête" data-en="Update ready">Mise à jour prête</b><small data-fr="Juggernaut Store · 3 applis" data-en="Juggernaut Store · 3 apps">Juggernaut Store · 3 applis</small></div></div><div class="txt"><div class="tag" data-fr="Windows" data-en="Windows">Windows</div><h3 data-fr="Les notifications, restylées" data-en="Notifications, restyled">Les notifications, restylées</h3><p data-fr="Les notifications de Windows sont remplacées par des cartes sombres au style Juggernaut. Même celles des autres logiciels." data-en="Windows notifications are replaced by dark Juggernaut-style cards. Even other apps' ones.">Les notifications de Windows sont remplacées par des cartes sombres au style Juggernaut. Même celles des autres logiciels.</p></div></article>
+    <article class="carte large reveler"><div class="demo"><div class="bouclier"><span>Defender</span><span data-fr="Pare-feu" data-en="Firewall">Pare-feu</span><span>SmartScreen</span><span>UAC</span><span>Windows Update</span><span data-fr="Rien de coupé" data-en="Nothing disabled">Rien de coupé</span></div></div><div class="txt"><div class="tag" data-fr="Sécurité" data-en="Security">Sécurité</div><h3 data-fr="La protection reste intacte" data-en="Protection stays intact">La protection reste intacte</h3><p data-fr="Contrairement aux Windows « allégés », Juggernaut ne désactive rien : Defender, pare-feu, mises à jour, tout reste en place." data-en="Unlike “debloated” Windows builds, Juggernaut disables nothing: Defender, firewall, updates all stay on.">Contrairement aux Windows « allégés », Juggernaut ne désactive rien : Defender, pare-feu, mises à jour, tout reste en place.</p></div></article>
+    </div>
+  </div>
+</section>
+
+<!-- ACTE I : LE BUREAU -->
+<section id="bureau">
+  <div class="contenu scene">
+    <div>
+      <div class="acte reveler" data-fr="Acte I" data-en="Act I">Acte I</div>
+      <h2 class="reveler d1" data-fr="Le bureau<br><em>prend vie.</em>" data-en="The desktop<br><em>comes alive.</em>">Le bureau<br><em>prend vie.</em></h2>
+      <p class="texte reveler d2" data-fr="Une barre en haut qui sait tout : heure, météo, processeur, carte graphique, réseau, son, et un MODE JEUX d'un seul clic. Un Dock en bas, comme sur un Mac. La barre des tâches de Windows disparaît." data-en="A top bar that knows everything: time, weather, CPU, GPU, network, sound, and a one-click GAME MODE. A Mac-style Dock at the bottom. The Windows taskbar disappears.">Une barre en haut qui sait tout : heure, météo, processeur, carte graphique, réseau, son, et un MODE JEUX d'un seul clic. Un Dock en bas, comme sur un Mac. La barre des tâches de Windows disparaît.</p>
+      <ul class="points reveler d3">
+        <li data-fr="Panneau de gauche : calendrier, jeux récents, capteurs, météo, musique, actualités" data-en="Left panel: calendar, recent games, sensors, weather, music, news">Panneau de gauche : calendrier, jeux récents, capteurs, météo, musique, actualités</li>
+        <li data-fr="Les notifications de Windows remplacées par des cartes au style Juggernaut" data-en="Windows notifications replaced by Juggernaut-style cards">Les notifications de Windows remplacées par des cartes au style Juggernaut</li>
+        <li data-fr="Fenêtres rangées en glissant vers le haut de l'écran" data-en="Snap windows by dragging them to the top of the screen">Fenêtres rangées en glissant vers le haut de l'écran</li>
+      </ul>
+    </div>
+    <div class="visuel reveler d2">
+      <img class="vraie" src="img/captures/bureau.jpg" alt="Le bureau Juggernaut Win" data-zoom>
+    </div>
+    </div>
+  </div>
+</section>
+
+<!-- ACTE II : ATOLL -->
+<section id="atoll">
+  <div class="plan" style="background:radial-gradient(ellipse at 30% 50%,#1a1036 0%,#050507 60%)"></div>
+  <div class="contenu scene inverse">
+    <div class="visuel reveler"><div class="halo" style="background:#7b4dff"></div><img class="grande" src="img/navigateur.png" alt="Atoll"></div>
+    <div>
+      <div class="acte reveler" data-fr="Acte II" data-en="Act II">Acte II</div>
+      <h2 class="reveler d1" data-fr="Atoll.<br><em>Internet, sans le bruit.</em>" data-en="Atoll.<br><em>The web, without the noise.</em>">Atoll.<br><em>Internet, sans le bruit.</em></h2>
+      <p class="texte reveler d2" data-fr="Le navigateur maison de Juggernaut. Rapide, sobre, avec un bouclier qui bloque les pubs et les pisteurs avant même qu'ils ne chargent." data-en="Juggernaut's own browser. Fast, clean, with a shield that blocks ads and trackers before they even load.">Le navigateur maison de Juggernaut. Rapide, sobre, avec un bouclier qui bloque les pubs et les pisteurs avant même qu'ils ne chargent.</p>
+      <ul class="points reveler d3">
+        <li data-fr="Atoll Recherche : sans pub, sans doublons — ou le moteur de ton choix parmi 12" data-en="Atoll Search: no ads, no duplicates — or your pick among 12 engines">Atoll Recherche : sans pub, sans doublons — ou le moteur de ton choix parmi 12</li>
+        <li data-fr="Mots de passe chiffrés sur ton PC, jamais envoyés nulle part" data-en="Passwords encrypted on your PC, never sent anywhere">Mots de passe chiffrés sur ton PC, jamais envoyés nulle part</li>
+        <li data-fr="Les onglets inactifs s'endorment pour garder le PC rapide" data-en="Idle tabs go to sleep to keep the PC fast">Les onglets inactifs s'endorment pour garder le PC rapide</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ACTE III : VIGIE -->
+<section id="vigie">
+  <div class="contenu scene">
+    <div>
+      <div class="acte reveler" data-fr="Acte III" data-en="Act III">Acte III</div>
+      <h2 class="reveler d1" data-fr="Vigie.<br><em>Rien n'entre. Rien ne sort.</em>" data-en="Vigie.<br><em>Nothing gets in. Nothing gets out.</em>">Vigie.<br><em>Rien n'entre. Rien ne sort.</em></h2>
+      <p class="texte reveler d2" data-fr="Sans que tu le saches. Vigie regarde chaque connexion de ton PC, te prévient au moindre nouveau programme, et mène l'enquête : qui, vers où, combien, signé ou pas." data-en="Without you knowing. Vigie watches every connection of your PC, warns you about any new program, and investigates: who, where to, how much, signed or not.">Sans que tu le saches. Vigie regarde chaque connexion de ton PC, te prévient au moindre nouveau programme, et mène l'enquête : qui, vers où, combien, signé ou pas.</p>
+      <ul class="points reveler d3">
+        <li data-fr="Pays, ville et propriétaire de chaque adresse" data-en="Country, city and owner of every address">Pays, ville et propriétaire de chaque adresse</li>
+        <li data-fr="Alerte « envoi important » si un programme envoie trop de données" data-en="“Large upload” alert when a program sends too much data">Alerte « envoi important » si un programme envoie trop de données</li>
+        <li data-fr="Mode strict : tout nouveau programme reste bloqué tant que tu ne dis pas oui" data-en="Strict mode: any new program stays blocked until you say yes">Mode strict : tout nouveau programme reste bloqué tant que tu ne dis pas oui</li>
+      </ul>
+    </div>
+    <div class="visuel reveler d2"><div class="balayage"></div><img class="grande" src="img/vigie.png" alt="Vigie"></div>
+  </div>
+</section>
+
+<!-- ACTE IV : LE STORE -->
+<section id="store">
+  <div class="plan" style="background-image:url(img/cristaux.jpg);opacity:.32" data-vitesse=".15"></div><div class="voile-bas"></div>
+  <div class="contenu scene inverse">
+    <div class="visuel reveler"><div class="halo" style="background:#e5383b"></div><img class="grande" src="img/store.png" alt="Store"></div>
+    <div>
+      <div class="acte reveler" data-fr="Acte IV" data-en="Act IV">Acte IV</div>
+      <h2 class="reveler d1" data-fr="Le Store.<br><em>Un clic, c'est installé.</em>" data-en="The Store.<br><em>One click, it's installed.</em>">Le Store.<br><em>Un clic, c'est installé.</em></h2>
+      <p class="texte reveler d2" data-fr="Steam, Epic, GOG, les émulateurs rétro de la PlayStation à l'Amiga, les outils des joueurs… et toutes les applis Juggernaut. Le Store garde tout à jour, tout seul." data-en="Steam, Epic, GOG, retro emulators from PlayStation to Amiga, gamer tools… and every Juggernaut app. The Store keeps everything up to date, by itself.">Steam, Epic, GOG, les émulateurs rétro de la PlayStation à l'Amiga, les outils des joueurs… et toutes les applis Juggernaut. Le Store garde tout à jour, tout seul.</p>
+    </div>
+  </div>
+</section>
+
+<!-- LA DISTRIBUTION -->
+<section id="casting">
+  <div class="contenu">
+    <div class="acte reveler" data-fr="La distribution" data-en="The cast">La distribution</div>
+    <h2 class="reveler d1" data-fr="Plus de vingt applis.<br><em>Toutes faites maison.</em>" data-en="Over twenty apps.<br><em>All homemade.</em>">Plus de vingt applis.<br><em>Toutes faites maison.</em></h2>
+    <div class="affiche" id="affiche"></div>
+  </div>
+</section>
+
+<!-- PHOTOS DU TOURNAGE -->
+<section id="tournage">
+  <div class="contenu">
+    <div class="acte reveler" data-fr="Photos du tournage" data-en="On set">Photos du tournage</div>
+    <h2 class="reveler d1" data-fr="Rien n'est truqué.<br><em>C'est mon PC.</em>" data-en="Nothing is staged.<br><em>This is my PC.</em>">Rien n'est truqué.<br><em>C'est mon PC.</em></h2>
+  </div>
+  <div class="pellicule" id="pellicule"></div>
+  <div class="fleches"><button id="prec" aria-label="Précédent">‹</button><button id="suiv" aria-label="Suivant">›</button></div>
+</section>
+
+<!-- INSTALLATION -->
+<section id="installer">
+  <div class="contenu">
+    <div class="acte reveler" data-fr="Le tournage" data-en="The shoot">Le tournage</div>
+    <h2 class="reveler d1" data-fr="Installé en<br><em>quatre scènes.</em>" data-en="Installed in<br><em>four scenes.</em>">Installé en<br><em>quatre scènes.</em></h2>
+    <div class="etapes">
+      <div class="etape reveler d1"><div class="n">1</div><h3 data-fr="La clé" data-en="The key">La clé</h3><p data-fr="Une clé USB Windows 11 faite avec Rufus." data-en="A Windows 11 USB key made with Rufus.">Une clé USB Windows 11 faite avec Rufus.</p></div>
+      <div class="etape reveler d2"><div class="n">2</div><h3 data-fr="Juggernaut Clé" data-en="Juggernaut Key">Juggernaut Clé</h3><p data-fr="Un clic : le pack Juggernaut est copié sur la clé." data-en="One click: the Juggernaut pack is copied to the key.">Un clic : le pack Juggernaut est copié sur la clé.</p></div>
+      <div class="etape reveler d3"><div class="n">3</div><h3 data-fr="L'installation" data-en="Install">L'installation</h3><p data-fr="Windows s'installe, puis Juggernaut se met en place tout seul." data-en="Windows installs, then Juggernaut sets itself up.">Windows s'installe, puis Juggernaut se met en place tout seul.</p></div>
+      <div class="etape reveler d4"><div class="n">4</div><h3 data-fr="Et ensuite" data-en="And then">Et ensuite</h3><p data-fr="Le Store installe les mises à jour. Tu n'as plus rien à faire." data-en="The Store installs updates. Nothing more to do.">Le Store installe les mises à jour. Tu n'as plus rien à faire.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- GÉNÉRIQUE DE FIN -->
+<section id="fin">
+  <div class="plan" data-vitesse=".1"></div><div class="voile-bas"></div>
+  <div class="contenu">
+    <h2 class="reveler" data-fr="À toi de jouer." data-en="Your turn.">À toi de jouer.</h2>
+    <div class="generique"><div class="rouleau" id="rouleau"></div></div>
+    <div class="reveler d2" style="display:flex;gap:16px;justify-content:center;flex-wrap:wrap">
+      <a class="bouton" href="https://github.com/Poy59/juggernaut/releases/latest" data-fr="Télécharger Juggernaut Win" data-en="Download Juggernaut Win">Télécharger Juggernaut Win</a>
+      <a class="bouton creux" href="https://ko-fi.com/juggernautwin" data-fr="❤ Soutenir le projet" data-en="❤ Support the project">❤ Soutenir le projet</a>
+    </div>
+    <p class="petit"><span data-fr="Gratuit, pour les particuliers comme pour les entreprises." data-en="Free, for individuals and businesses alike.">Gratuit, pour les particuliers comme pour les entreprises.</span><br>
+      <a href="https://github.com/Poy59/juggernaut/blob/main/CONDITIONS.txt" data-fr="Conditions d'utilisation" data-en="Terms of use">Conditions d'utilisation</a> · © 2026 Juggernaut Team · <span data-fr="Windows est une marque de Microsoft ; Juggernaut Win n'est pas affilié à Microsoft." data-en="Windows is a trademark of Microsoft; Juggernaut Win is not affiliated with Microsoft.">Windows est une marque de Microsoft ; Juggernaut Win n'est pas affilié à Microsoft.</span></p>
+  </div>
+</section>
+
+<script>
+(function(){
+  var APPS=[
+    ["store","Store","Le Store : jeux, rétro, outils, et les mises à jour","The Store: games, retro, tools, and updates"],
+    ["barre","Barre","La barre du haut et le panneau de gauche","Top bar and left panel"],
+    ["dock","Dock","Le dock du bas","The bottom dock"],
+    ["parametres","Paramètres","Tous les réglages au même endroit","All settings in one place"],
+    ["navigateur","Atoll","Le navigateur","The browser"],
+    ["vigie","Vigie","Ce qui se connecte, entre et sort","What connects, comes in, goes out"],
+    ["fichiers","Fichiers","L'explorateur, façon Finder","The file explorer, Finder-style"],
+    ["juggamp","JUGGAMP","Le lecteur de musique à skins","The skinnable music player"],
+    ["images","Images","La visionneuse d'images","The image viewer"],
+    ["dessin","Dessin","Dessiner, annoter, retoucher","Draw, annotate, touch up"],
+    ["bd","BD","Le lecteur de bandes dessinées","The comic reader"],
+    ["juggpad","JuggPad","Le bloc-notes ultra léger","The ultra-light notepad"],
+    ["mail","Mail","Tous tes comptes mail","All your mail accounts"],
+    ["agenda","Agenda","Rendez-vous et anniversaires","Appointments and birthdays"],
+    ["son","Son","Le son de chaque appli","Per-app sound"],
+    ["processus","Processus","Ce qui tourne sur ton PC","What runs on your PC"],
+    ["reseau","Réseau","Wi-Fi, Bluetooth et NAS","Wi-Fi, Bluetooth and NAS"],
+    ["camera","Caméra","Photo et vidéo","Photo and video"],
+    ["capture","Capture","Les captures d'écran","Screenshots"],
+    ["archives","Archives","zip, 7z, rar…","zip, 7z, rar…"],
+    ["demarrage","Démarrage","Ce qui se lance avec Windows","What starts with Windows"],
+    ["peripheriques","Périphériques","Le gestionnaire de périphériques lisible","A readable device manager"],
+    ["lumieres","Lumières","Tout l'éclairage RGB","All RGB lighting"],
+    ["souris","Souris","Ta souris, dessinée et réglée","Your mouse, drawn and tuned"],
+    ["disques","Disques","Santé et gestion des disques","Disk health and management"],
+    ["materiel","Matériel","Ton PC en détail","Your PC in detail"]
+  ];
+  var lang="fr";
+  try{ if(!/^fr/i.test(navigator.language||"")) lang="en"; }catch(e){}
+  var EN={"Store":"Store","Barre":"Bar","Paramètres":"Settings","Fichiers":"Files","Dessin":"Draw","BD":"Comics","Agenda":"Calendar","Son":"Sound","Processus":"Processes","Réseau":"Network","Caméra":"Camera","Démarrage":"Startup","Périphériques":"Devices","Lumières":"Lights","Souris":"Mouse","Disques":"Disks","Matériel":"Hardware"};
+  function remplir(){
+    var a=document.getElementById("affiche"); a.innerHTML="";
+    APPS.forEach(function(x,i){ var d=document.createElement("div"); d.className="acteur reveler"; d.style.transitionDelay=(i%6)*0.08+"s";
+      var nom=lang==="en"&&EN[x[1]]?EN[x[1]]:x[1];
+      d.innerHTML='<img src="img/'+x[0]+'.png" alt="" loading="lazy"><b>'+nom+'</b><small>'+(lang==="en"?x[3]:x[2])+'</small>'; a.appendChild(d); obs.observe(d); });
+    var r=document.getElementById("rouleau"), L=lang==="en";
+    var h='<p>'+(L?"Directed by":"Réalisé par")+'</p><h4>Juggernaut Team</h4><p>'+(L?"Icons":"Icônes")+'</p><h4>Juggernaut Team</h4><p>'+(L?"Starring":"Avec")+'</p>';
+    APPS.forEach(function(x){ h+='<h4 style="margin-bottom:10px">'+(L&&EN[x[1]]?EN[x[1]]:x[1])+'</h4>'; });
+    h+='<p style="margin-top:34px">'+(L?"Address countries":"Pays des adresses")+'</p><h4>IP Geolocation by DB-IP</h4><p>'+(L?"Filmed on":"Tourné sur")+'</p><h4>Windows 11</h4><p>'+(L?"No frog was harmed":"Aucune grenouille n'a été maltraitée")+'</p><h4>🐸</h4>';
+    r.innerHTML=h;
+  }
+  var PHOTOS=[
+    ["bureau","Le bureau","The desktop","La Barre, le panneau de gauche et le Dock","Top bar, left panel and Dock"],
+    ["lanceur","Lanceur","Launcher","Tous les programmes, rangés par famille","Every program, sorted by family"],
+    ["juggamp","JUGGAMP","JUGGAMP","Le lecteur de musique, façon Winamp","The music player, Winamp-style"],
+    ["guitare","En écoute","Now playing","La guitare qui danse sur la musique","The guitar that dances to the music"],
+    ["vigie","Vigie","Vigie","Chaque connexion, en direct","Every connection, live"],
+    ["atoll","Atoll","Atoll","Le navigateur, sobre et rapide","The browser, clean and fast"],
+    ["demarrage","Démarrage","Startup","Un interrupteur par programme","One switch per program"],
+    ["souris","Souris","Mouse","Ta souris reconnue et dessinée","Your mouse, recognized and drawn"],
+    ["disques","Disques","Disks","Santé, température, partitions","Health, temperature, partitions"],
+    ["processus","Processus","Processes","Ce qui tourne, en clair","What runs, in plain words"],
+    ["archives","Archives","Archives","zip, 7z, rar… en un glisser","zip, 7z, rar… with one drop"]];
+  function pellicule(){ var L=lang==="en"; document.getElementById("pellicule").innerHTML=PHOTOS.map(function(x){ return '<figure><img src="img/captures/'+x[0]+'.jpg" alt="'+(L?x[2]:x[1])+'" loading="lazy" data-zoom><figcaption><b>'+(L?x[2]:x[1])+'</b>'+(L?x[4]:x[3])+'</figcaption></figure>'; }).join(""); }
+  function traduire(){
+    document.documentElement.lang=lang;
+    document.querySelectorAll("[data-fr]").forEach(function(e){ e.innerHTML=e.getAttribute(lang==="en"?"data-en":"data-fr"); });
+    document.getElementById("langue").textContent=lang==="en"?"FR":"EN";
+    document.title=lang==="en"?"Juggernaut Win — Windows 11, reinvented":"Juggernaut Win — Windows 11, réinventé";
+    remplir(); pellicule();
+  }
+  (function(){ var d=new Date(), fr=document.documentElement.lang!=="en"; var M=["JANV","FÉVR","MARS","AVR","MAI","JUIN","JUIL","AOÛT","SEPT","OCT","NOV","DÉC"];
+    var j=document.getElementById("calJ"), m=document.getElementById("calM"); if(j){ j.textContent=d.getDate(); m.textContent=M[d.getMonth()]; } })();
+  var obs=new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add("vu"); obs.unobserve(e.target); } }); },{threshold:.18});
+  document.querySelectorAll(".reveler").forEach(function(e){ obs.observe(e); });
+  document.getElementById("langue").onclick=function(){ lang=lang==="en"?"fr":"en"; traduire(); document.querySelectorAll(".reveler").forEach(function(e){ e.classList.add("vu"); }); };
+  traduire();
+  /* parallaxe des plans */
+  var plans=[].slice.call(document.querySelectorAll(".plan[data-vitesse]")), nav=document.getElementById("nav");
+  function defiler(){ var y=window.scrollY; nav.classList.toggle("voile",y>40);
+    plans.forEach(function(p){ var s=p.parentNode, r=s.getBoundingClientRect(); if(r.bottom<0||r.top>innerHeight) return; p.style.transform="translateY("+(r.top*-parseFloat(p.dataset.vitesse))+"px)"; }); }
+  addEventListener("scroll",defiler,{passive:true}); defiler();
+  /* photos : flèches, clavier, agrandissement */
+  var pel=document.getElementById("pellicule");
+  function pas(d){ var f=pel.querySelector("figure"); pel.scrollBy({left:d*((f?f.offsetWidth:600)+26),behavior:"smooth"}); }
+  document.getElementById("prec").onclick=function(){ pas(-1); }; document.getElementById("suiv").onclick=function(){ pas(1); };
+  var zoom=document.getElementById("zoom");
+  document.addEventListener("click",function(e){ var t=e.target; if(t.matches&&t.matches("img[data-zoom]")){ zoom.querySelector("img").src=t.src; zoom.classList.add("on"); } else if(zoom.classList.contains("on")) zoom.classList.remove("on"); });
+  addEventListener("keydown",function(e){ if(e.key==="Escape") zoom.classList.remove("on"); var r=document.getElementById("tournage").getBoundingClientRect(); if(r.top<innerHeight/2&&r.bottom>innerHeight/2){ if(e.key==="ArrowRight") pas(1); if(e.key==="ArrowLeft") pas(-1); } });
+  /* générique d'ouverture (une fois par visite) */
+  var intro=document.getElementById("intro"), vu=false;
+  try{ vu=sessionStorage.getItem("jw-intro")==="1"; }catch(e){}
+  function finir(){ intro.classList.add("fini"); document.body.style.overflow=""; try{ sessionStorage.setItem("jw-intro","1"); }catch(e){} setTimeout(function(){ intro.style.display="none"; },1300); }
+  if(vu || matchMedia("(prefers-reduced-motion: reduce)").matches){ intro.style.display="none"; }
+  else{
+    document.body.style.overflow="hidden";
+    var l1=document.getElementById("l1"), l2=document.getElementById("l2"), t1=document.getElementById("t1");
+    setTimeout(function(){ l1.classList.add("on"); },400);
+    setTimeout(function(){ l2.classList.add("on"); },3000);
+    setTimeout(function(){ t1.classList.add("on"); },5600);
+    setTimeout(finir,9600);
+    document.getElementById("passer").onclick=finir;
+    addEventListener("wheel",function f(){ removeEventListener("wheel",f); if(!intro.classList.contains("fini")) finir(); },{passive:true});
+    addEventListener("keydown",function f(){ removeEventListener("keydown",f); if(!intro.classList.contains("fini")) finir(); });
+  }
+})();
+</script>
+</body>
+</html>
